@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>難読苗字クイズ</title>
+    <style>
+        body { font-family: 'Pretendard', sans-serif; max-width: 500px; margin: 40px auto; text-align: center; padding: 20px; }
+        .question { font-size: 3em; margin: 30px 0; font-weight: bold; color: #2c3e50; }
+        .instruction { color: #e74c3c; font-weight: bold; margin-bottom: 10px; display: block; }
+        input { padding: 12px; font-size: 1.2em; width: 80%; margin-bottom: 15px; border: 2px solid #ddd; border-radius: 8px; text-align: center;}
+        button { padding: 10px 25px; font-size: 1.2em; cursor: pointer; background: #27ae60; color: white; border: none; border-radius: 8px; transition: 0.3s; }
+        button:hover { background: #219150; }
+        #result { margin-top: 20px; font-size: 1.3em; font-weight: bold; height: 50px; }
+        .score { margin-top: 20px; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+    <h1>難読苗字クイズ</h1>
+    <div id="quiz-area">
+        <div id="question" class="question"></div>
+        <label class="instruction">※ 答えはひらがなで書いてください.</label>
+        <input type="text" id="answerInput" placeholder="入力" onkeypress="if(event.key==='Enter') check()">
+        <br>
+        <button onclick="check()">確認</button>
+    </div>
+    <div id="result"></div>
+    <div id="score" class="score"></div>
+
+    <script>
+        const data = [
+            {q: "栗花落", a: ["つゆ", "つゆいり"]}, {q: "箕土路", a: "みどろ"}, {q: "四月一日", a: "わたぬき"},
+            {q: "六月一日", a: "うりわり"}, {q: "月見里", a: "やまなし"}, {q: "小鳥遊", a: "たかなし"},
+            {q: "一尺八寸", a: ["かまつか", "かまづか"]}, {q: "所神根", a: "しょしね"}, {q: "粗", a: "ほぼ"},
+            {q: "菓", a: "くるみ"}, {q: "東沢", a: "あてらさわ"}, {q: "陸上", a: "くがみ"},
+            {q: "十六夜", a: "いざよい"}, {q: "雲母", a: "きらら"}, {q: "勘解由小路", a: "かでのこうじ"},
+            {q: "御鱗", a: "おいら"}, {q: "纐纈", a: ["こうけつ", "こうきつ"]}, {q: "躑躅森", a: "つつじもり"},
+            {q: "五月七日", a: "つゆり"}, {q: "八月一日", a: "ほずみ"}, {q: "九", a: "いちじく"},
+            {q: "一口", a: "いもあらい"}, {q: "十", a: "つなし"},
+            {q: "猪口", a: "ちょこ"}, {q: "一番合戦", a: "いちばんかせん"}, {q: "源五郎丸", a: "げんごろうまる"},
+            {q: "武士", a: "もののふ"}, {q: "左衛門三郎", a: "さえもんさぶろう"}, {q: "東雲", a: "しののめ"},
+            {q: "七五三掛", a: "しめかけ"}, {q: "今給黎", a: "いまきいれ"}, {q: "指宿", a: "いぶすき"},
+            {q: "大安", a: "だいあん"}, {q: "百々", a: "どど"}, {q: "山王", a: "さんのう"},
+            {q: "飛鳥", a: "あすか"}, {q: "薬師寺", a: "やくしじ"}, {q: "辺見", a: "へんみ"},
+            {q: "久保", a: "くぼ"}, {q: "一ノ瀬", a: "いちのせ"}, {q: "和泉", a: "いずみ"},
+            {q: "薬袋", a: "みない"}, {q: "強風", a: "こわかぜ"}, {q: "大串", a: "おおぐし"},
+            {q: "中曽根", a: "なかそね"}, {q: "一二三", a: "ひふみ"}, {q: "春夏冬", a: "あきない"},
+            {q: "上下", a: "かみしも"}, {q: "小田原", a: "おだわら"},
+            {q: "万", a: "よろず"}, {q: "数", a: "かず"}, {q: "七五三", a: "しめ"}
+        ];
+
+        // 배열을 무작위로 섞는 함수
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 페이지 로드 시 데이터 섞기
+        shuffle(data);
+
+        let currentIndex = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            document.getElementById("question").innerText = data[currentIndex].q;
+            document.getElementById("answerInput").value = "";
+            document.getElementById("answerInput").focus();
+            document.getElementById("score").innerText = `進行度: ${currentIndex + 1} / ${data.length}`;
+            document.getElementById("result").innerText = "";
+        }
+
+        function check() {
+            const userInput = document.getElementById("answerInput").value.trim();
+            const resultDiv = document.getElementById("result");
+            const answerData = data[currentIndex].a;
+            
+            let isCorrect = false;
+            let displayAnswer = "";
+
+            if (Array.isArray(answerData)) {
+                isCorrect = answerData.includes(userInput);
+                displayAnswer = answerData.join(" 又は ");
+            } else {
+                isCorrect = (userInput === answerData);
+                displayAnswer = answerData;
+            }
+
+            if(userInput === "") return;
+
+            if(isCorrect) {
+                resultDiv.style.color = "#27ae60";
+                resultDiv.innerText = "正解!";
+                score++;
+            } else {
+                resultDiv.style.color = "#e74c3c";
+                resultDiv.innerText = `間違いです！！ 正解: ${displayAnswer}`;
+            }
+
+            currentIndex++;
+            if(currentIndex < data.length) {
+                setTimeout(loadQuestion, 1500);
+            } else {
+                alert(`クイズ終了！最終点数: ${score} / ${data.length}`);
+                location.reload(); // 새로고침 시 shuffle이 다시 실행되어 순서가 바뀜
+            }
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
